@@ -304,12 +304,14 @@ class OpenAIBackend:
         if thinking_effort:
             params["reasoning_effort"] = thinking_effort
 
-        if stop:
+        if stop and not _uses_max_completion_tokens(model):
             params["stop"] = stop
         if tools:
             params["tools"] = self._convert_tools(tools)
             if tool_choice is not None:
-                params["tool_choice"] = tool_choice
+                params["tool_choice"] = (
+                    "auto" if tool_choice == "any" else tool_choice
+                )
         if extra_params:
             for key in (
                 "top_p",

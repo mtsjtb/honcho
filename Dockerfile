@@ -1,6 +1,6 @@
 # https://pythonspeed.com/articles/base-image-python-docker-images/
 # https://testdriven.io/blog/docker-best-practices/
-FROM python:3.13-slim-bookworm
+FROM python:3.11-slim-bookworm
 
 COPY --from=ghcr.io/astral-sh/uv:0.9.24 /uv /bin/uv
 
@@ -35,8 +35,10 @@ ENV PATH="/app/.venv/bin:$PATH"
 ENV HOME=/app
 ENV UV_CACHE_DIR=/tmp/uv-cache
 
-# Create non-root user and set ownership
-RUN addgroup --system app && adduser --system --group app && mkdir -p /tmp/uv-cache && chown -R app:app /app /tmp/uv-cache
+# Create non-root user and writable cache dir without recursively chowning the whole venv
+RUN addgroup --system app \
+    && adduser --system --group app \
+    && install -d -o app -g app /tmp/uv-cache
 
 COPY --chown=app:app src/ /app/src/
 COPY --chown=app:app migrations/ /app/migrations/
