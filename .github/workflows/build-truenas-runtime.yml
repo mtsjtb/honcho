@@ -1,0 +1,47 @@
+name: Build TrueNAS Honcho Runtime
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: GHCR image tag to publish
+        required: true
+        default: 3.0.6-openai-compat-20260509
+  push:
+    branches:
+      - local/truenas-honcho-runtime
+    paths:
+      - Dockerfile.truenas-runtime
+      - pyproject.toml
+      - uv.lock
+      - src/**
+      - migrations/**
+      - scripts/**
+      - docker/**
+      - alembic.ini
+      - config.toml*
+      - .github/workflows/build-truenas-runtime.yml
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.truenas-runtime
+          push: true
+          tags: |
+            ghcr.io/mtsjtb/honcho:${{ github.event.inputs.image_tag || 'local-truenas-20260509' }}
+            ghcr.io/mtsjtb/honcho:local-truenas-20260509
